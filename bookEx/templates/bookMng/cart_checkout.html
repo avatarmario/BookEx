@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Demo checkout | Book Exchange{% endblock %}
+
+{% block content %}
+<section class="cart-checkout pf-v6-c-card" aria-labelledby="checkout-title">
+  <div class="pf-v6-c-card__title">
+    <h1 id="checkout-title">Demo checkout</h1>
+  </div>
+  <div class="pf-v6-c-card__body">
+    <div class="pf-v6-c-alert pf-m-info pf-m-inline">
+      <h2 class="pf-v6-c-alert__title">Checkout preview</h2>
+      <div class="pf-v6-c-alert__description">
+        <p>This demo creates no orders and charges no money.</p>
+      </div>
+    </div>
+    <section aria-labelledby="order-summary-title">
+      <h2 id="order-summary-title">Order summary</h2>
+      {% if cart.items %}
+        <ul class="cart-checkout__breakdown">
+          {% for item in cart.items %}
+            <li>
+              <span>{{ item.book.name }} × {{ item.quantity }}</span>
+              <span>${{ item.subtotal|floatformat:2 }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>Your cart is empty.</p>
+      {% endif %}
+      <p class="cart-checkout__total"><strong>Total for {{ cart.item_count }} item{{ cart.item_count|pluralize }}</strong> <strong>${{ cart.total|floatformat:2 }}</strong></p>
+    </section>
+    <div class="pf-v6-c-form__group">
+      <label class="pf-v6-c-form__label" for="demo-payment-method">
+        <span class="pf-v6-c-form__label-text">Payment method</span>
+      </label>
+      <span class="pf-v6-c-form-control pf-m-disabled">
+        <input id="demo-payment-method" type="text" value="Demo payment method" disabled>
+      </span>
+    </div>
+  </div>
+  <div class="pf-v6-c-card__footer cart-actions">
+    <button class="pf-v6-c-button pf-m-primary" type="button" disabled>Place demo order (disabled)</button>
+    <a class="pf-v6-c-button pf-m-link" href="{% url 'cart' %}">Back to cart</a>
+  </div>
+</section>
+{% endblock %}

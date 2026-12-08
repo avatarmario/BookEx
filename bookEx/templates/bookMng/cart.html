@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Cart | Book Exchange{% endblock %}
+
+{% block content %}
+<section class="book-list pf-v6-c-card" aria-labelledby="cart-title">
+  <div class="pf-v6-c-card__title"><h1 id="cart-title">Cart</h1></div>
+  <div class="pf-v6-c-card__body">
+    {% if cart.items %}
+      <table class="pf-v6-c-table pf-m-grid-md pf-m-striped pf-m-break-word" role="table" aria-labelledby="cart-title">
+        <thead class="pf-v6-c-table__thead">
+          <tr class="pf-v6-c-table__tr" role="row">
+            <th class="pf-v6-c-table__th" scope="col">Title</th>
+            <th class="pf-v6-c-table__th" scope="col">Lister</th>
+            <th class="pf-v6-c-table__th" scope="col">Price</th>
+            <th class="pf-v6-c-table__th" scope="col">Quantity</th>
+            <th class="pf-v6-c-table__th" scope="col">Subtotal</th>
+            <th class="pf-v6-c-table__th" scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="pf-v6-c-table__tbody" role="rowgroup">
+          {% for item, quantity_form in rows %}
+            <tr class="pf-v6-c-table__tr" role="row">
+              <td class="pf-v6-c-table__td" data-label="Title"><a href="{% url 'book_detail' item.book_id %}">{{ item.book.name }}</a></td>
+              <td class="pf-v6-c-table__td" data-label="Lister">{{ item.book.username.username|default:"Unavailable" }}</td>
+              <td class="pf-v6-c-table__td" data-label="Price">${{ item.book.price|floatformat:2 }}</td>
+              <td class="pf-v6-c-table__td" data-label="Quantity">
+                <form class="pf-v6-c-form cart-quantity-form" method="post" action="{% url 'cart_update' item.book_id %}">
+                  {% csrf_token %}
+                  {% include "includes/form_fields.html" with form=quantity_form %}
+                  <button class="pf-v6-c-button pf-m-secondary" type="submit" aria-label="Update quantity for {{ item.book.name }}">Update</button>
+                </form>
+              </td>
+              <td class="pf-v6-c-table__td" data-label="Subtotal">${{ item.subtotal|floatformat:2 }}</td>
+              <td class="pf-v6-c-table__td" data-label="Actions">
+                <form method="post" action="{% url 'cart_remove' item.book_id %}">
+                  {% csrf_token %}
+                  <button class="pf-v6-c-button pf-m-secondary" type="submit" aria-label="Remove {{ item.book.name }} from cart">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>Your cart is empty.</p>
+    {% endif %}
+  </div>
+  <div class="pf-v6-c-card__footer">
+    <p><strong>Total ${{ cart.total|floatformat:2 }}</strong> for {{ cart.item_count }} item{{ cart.item_count|pluralize }}</p>
+    <div class="cart-actions">
+      {% if cart.items %}
+        <a class="pf-v6-c-button pf-m-primary" href="{% url 'cart_checkout' %}">Preview demo checkout</a>
+      {% endif %}
+      <a class="pf-v6-c-button pf-m-link" href="{% url 'displaybooks' %}">Browse books</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

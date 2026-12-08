@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Edit comment | Book Exchange{% endblock %}
+{% block content %}
+  <section class="book-comments pf-v6-c-card" aria-labelledby="edit-comment-title">
+    <div class="pf-v6-c-card__title"><h1 id="edit-comment-title">Edit comment</h1></div>
+    <div class="pf-v6-c-card__body">
+      {% url 'comment_edit' comment.book_id comment.pk as edit_url %}
+      {% include "includes/message_form.html" with action_url=edit_url submit_label="Save comment" %}
+      <a href="{% url 'book_detail' comment.book_id %}#comments">Cancel and return to {{ comment.book.name }}</a>
+    </div>
+  </section>
+{% endblock content %}

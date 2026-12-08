@@ -1,0 +1,37 @@
+<section id="comments" class="book-comments pf-v6-c-card" aria-labelledby="comments-title">
+  <div class="pf-v6-c-card__title"><h2 id="comments-title">Comments</h2></div>
+  <div class="pf-v6-c-card__body">
+    {% if request.user.is_authenticated %}
+      {% url 'comment_create' book.pk as create_url %}
+      {% include "includes/message_form.html" with form=comment_form action_url=create_url|add:"#comments" submit_label="Post comment" %}
+    {% else %}
+      <p><a href="{% url 'login' %}?next={{ request.get_full_path|add:'#comments'|urlencode }}">Log in</a> to post a comment.</p>
+    {% endif %}
+
+    <ul class="book-comments__list">
+      {% for comment in comments %}
+        <li class="book-comments__item">
+          <div class="book-comments__meta">
+            <strong>{{ comment.author.get_username }}</strong>
+            <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"M j, Y, P" }}</time>
+            {% if comment.updated_at %}
+              <span>Edited <time datetime="{{ comment.updated_at|date:'c' }}">{{ comment.updated_at|date:"M j, Y, P" }}</time></span>
+            {% endif %}
+          </div>
+          <p class="book-comments__body">{{ comment.body }}</p>
+          {% if request.user.is_authenticated and comment.author_id == request.user.pk %}
+            <div class="book-comments__actions">
+              <a class="pf-v6-c-button pf-m-secondary" aria-label="Edit comment" href="{% url 'comment_edit' book.pk comment.pk %}">Edit</a>
+              <form method="post" action="{% url 'comment_delete' book.pk comment.pk %}">
+                {% csrf_token %}
+                <button class="pf-v6-c-button pf-m-secondary pf-m-danger" aria-label="Delete comment" type="submit">Delete</button>
+              </form>
+            </div>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li>No comments yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
